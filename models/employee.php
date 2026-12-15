@@ -10,13 +10,18 @@ class Employee
         $this->pdo = $pdo;
     }
 
-    // Retrieve all employees with their department names
+    // Retrieve all employees with department and position names
     public function getAllEmployees()
     {
-        $sql = "SELECT employees.*, departments.department_name
+        $sql = "SELECT
+                    employees.*,
+                    departments.department_name,
+                    positions.position_name
                 FROM employees
                 LEFT JOIN departments
-                ON employees.department_id = departments.id
+                    ON employees.department_id = departments.id
+                LEFT JOIN positions
+                    ON employees.position_id = positions.id
                 ORDER BY employees.id DESC";
 
         $stmt = $this->pdo->prepare($sql);
@@ -25,7 +30,7 @@ class Employee
         return $stmt->fetchAll();
     }
 
-    // Retrieve all employees for dashboard statistics
+    // Retrieve dashboard statistics
     public function getDashboardStats()
     {
         $sql = "SELECT
@@ -45,14 +50,17 @@ class Employee
     public function createEmployee($data)
     {
         $sql = "INSERT INTO employees
-                (department_id, first_name, last_name, email, phone, hire_date)
+                    (department_id, position_id, first_name, last_name,
+                     email, phone, hire_date)
                 VALUES
-                (:department_id, :first_name, :last_name, :email, :phone, :hire_date)";
+                    (:department_id, :position_id, :first_name, :last_name,
+                     :email, :phone, :hire_date)";
 
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':department_id' => $data['department_id'],
+            ':department_id' => $data['department_id'] ?: null,
+            ':position_id' => !empty($data['position_id']) ? $data['position_id'] : null,
             ':first_name' => $data['first_name'],
             ':last_name' => $data['last_name'],
             ':email' => $data['email'],
@@ -77,6 +85,7 @@ class Employee
     {
         $sql = "UPDATE employees SET
                     department_id = :department_id,
+                    position_id = :position_id,
                     first_name = :first_name,
                     last_name = :last_name,
                     email = :email,
@@ -88,7 +97,8 @@ class Employee
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            ':department_id' => $data['department_id'],
+            ':department_id' => $data['department_id'] ?: null,
+            ':position_id' => !empty($data['position_id']) ? $data['position_id'] : null,
             ':first_name' => $data['first_name'],
             ':last_name' => $data['last_name'],
             ':email' => $data['email'],
