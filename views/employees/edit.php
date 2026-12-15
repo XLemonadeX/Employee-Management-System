@@ -1,68 +1,86 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Employee</title>
-</head>
-<body>
+<?php
 
-    <h1>Edit Employee</h1>
+$pageTitle = 'Edit Employee';
+$currentPage = 'employees';
+
+require __DIR__ . '/../layouts/header.php';
+
+?>
+
+<section class="content">
+
+    <h1>Edit Employee Information</h1>
 
     <form action="index.php?page=update-employee" method="POST">
 
-        <input
-            type="hidden"
-            name="id"
-            value="<?= htmlspecialchars($employee['id']) ?>"
-        >
+        <input type="hidden"
+               name="id"
+               value="<?= htmlspecialchars($employee['id']) ?>">
 
-        <label>First Name:</label>
-        <input
-            type="text"
-            name="first_name"
-            value="<?= htmlspecialchars($employee['first_name']) ?>"
-            required
-        >
-        <br><br>
+        <label>First Name</label><br>
+        <input type="text"
+               name="first_name"
+               value="<?= htmlspecialchars($employee['first_name']) ?>"
+               required>
 
-        <label>Last Name:</label>
-        <input
-            type="text"
-            name="last_name"
-            value="<?= htmlspecialchars($employee['last_name']) ?>"
-            required
-        >
-        <br><br>
+        <br>
 
-        <label>Email:</label>
-        <input
-            type="email"
-            name="email"
-            value="<?= htmlspecialchars($employee['email']) ?>"
-            required
-        >
-        <br><br>
+        <label>Last Name</label><br>
+        <input type="text"
+               name="last_name"
+               value="<?= htmlspecialchars($employee['last_name']) ?>"
+               required>
 
-        <label>Phone:</label>
-        <input
-            type="text"
-            name="phone"
-            value="<?= htmlspecialchars($employee['phone'] ?? '') ?>"
-        >
-        <br><br>
+        <br>
 
-        <label>Hire Date:</label>
-        <input
-            type="date"
-            name="hire_date"
-            value="<?= htmlspecialchars($employee['hire_date'] ?? '') ?>"
-        >
-        <br><br>
+        <label>Email</label><br>
+        <input type="email"
+               name="email"
+               value="<?= htmlspecialchars($employee['email']) ?>"
+               required>
 
-        <label>Status:</label>
+        <br>
+
+        <label>Phone</label><br>
+        <input type="text"
+               name="phone"
+               value="<?= htmlspecialchars($employee['phone'] ?? '') ?>">
+
+        <br>
+
+        <label>Hire Date</label><br>
+        <input type="date"
+               name="hire_date"
+               value="<?= htmlspecialchars($employee['hire_date'] ?? '') ?>">
+
+        <br>
+
+        <label>Department</label><br>
+
+        <select name="department_id">
+
+            <option value="">-- Unassigned --</option>
+
+            <?php foreach ($departments as $department): ?>
+
+                <option
+                    value="<?= htmlspecialchars($department['id']) ?>"
+                    <?= (string) $employee['department_id'] === (string) $department['id'] ? 'selected' : '' ?>
+                >
+                    <?= htmlspecialchars($department['department_name']) ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <br>
+
+        <label>Status</label><br>
+
         <select name="status" required>
+
             <option value="active"
                 <?= $employee['status'] === 'active' ? 'selected' : '' ?>>
                 Active
@@ -72,14 +90,19 @@
                 <?= $employee['status'] === 'inactive' ? 'selected' : '' ?>>
                 Inactive
             </option>
+
         </select>
-        <br><br>
+
+        <br>
 
         <button type="submit">Update Employee</button>
 
+        <a href="index.php?page=employees" class="btn btn-secondary">
+            Cancel
+        </a>
+
     </form>
 
-    <a href="index.php?page=employees">Cancel</a>
+</section>
 
-</body>
-</html>
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
