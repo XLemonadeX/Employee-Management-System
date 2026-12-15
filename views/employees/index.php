@@ -1,26 +1,30 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Management</title>
-</head>
-<body>
+<?php
 
-    <h1>Employee Management</h1>
+$pageTitle = 'Employee Management';
+$currentPage = 'employees';
 
-    <a href="index.php?page=add-employee">+ Add Employee</a>
+require __DIR__ . '/../layouts/header.php';
 
-    <h2>Employee List</h2>
+?>
 
-    <table border="1" cellpadding="10">
+<section class="content">
+
+    <h1>Employee List</h1>
+
+    <a href="index.php?page=add-employee" class="btn">
+        + Add Employee
+    </a>
+
+    <table>
+
         <thead>
             <tr>
                 <th>ID</th>
                 <th>First Name</th>
                 <th>Last Name</th>
                 <th>Email</th>
+                <th>Department</th>
                 <th>Phone</th>
                 <th>Hire Date</th>
                 <th>Status</th>
@@ -29,25 +33,75 @@
         </thead>
 
         <tbody>
-            <?php foreach ($employees as $employee): ?>
-                <tr>
-                    <td><?= htmlspecialchars($employee['id']) ?></td>
-                    <td><?= htmlspecialchars($employee['first_name']) ?></td>
-                    <td><?= htmlspecialchars($employee['last_name']) ?></td>
-                    <td><?= htmlspecialchars($employee['email']) ?></td>
-                    <td><?= htmlspecialchars($employee['phone'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($employee['hire_date'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($employee['status']) ?></td>
 
-                    <td>
-                        <a href="index.php?page=edit-employee&id=<?= urlencode($employee['id']) ?>">
-                            Edit
-                        </a>
-                    </td>
+            <?php if (empty($employees)): ?>
+
+                <tr>
+                    <td colspan="9">No employees found.</td>
                 </tr>
-            <?php endforeach; ?>
+
+            <?php else: ?>
+
+                <?php foreach ($employees as $employee): ?>
+
+                    <tr>
+
+                        <td><?= htmlspecialchars($employee['id']) ?></td>
+                        <td><?= htmlspecialchars($employee['first_name']) ?></td>
+                        <td><?= htmlspecialchars($employee['last_name']) ?></td>
+                        <td><?= htmlspecialchars($employee['email']) ?></td>
+
+                        <td>
+                            <?= htmlspecialchars($employee['department_name'] ?? 'Unassigned') ?>
+                        </td>
+
+                        <td><?= htmlspecialchars($employee['phone'] ?? '') ?></td>
+                        <td><?= htmlspecialchars($employee['hire_date'] ?? '') ?></td>
+                        <td><?= htmlspecialchars($employee['status']) ?></td>
+
+                        <td>
+                            <div class="actions">
+
+                                <?php if ($employee['status'] !== 'archived'): ?>
+
+                                    <a class="btn"
+                                       href="index.php?page=edit-employee&id=<?= urlencode($employee['id']) ?>">
+                                        Edit
+                                    </a>
+
+                                    <form action="index.php?page=archive-employee"
+                                          method="POST"
+                                          onsubmit="return confirm('Archive this employee?');">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="<?= htmlspecialchars($employee['id']) ?>">
+
+                                        <button type="submit" class="btn-danger">
+                                            Archive
+                                        </button>
+
+                                    </form>
+
+                                <?php else: ?>
+
+                                    Archived
+
+                                <?php endif; ?>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                <?php endforeach; ?>
+
+            <?php endif; ?>
+
         </tbody>
+
     </table>
 
-</body>
-</html>
+</section>
+
+<?php require __DIR__ . '/../layouts/footer.php'; ?>

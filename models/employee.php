@@ -10,10 +10,14 @@ class Employee
         $this->pdo = $pdo;
     }
 
-    // Retrieve all employees
+    // Retrieve all employees with their department names
     public function getAllEmployees()
     {
-        $sql = "SELECT * FROM employees ORDER BY id DESC";
+        $sql = "SELECT employees.*, departments.department_name
+                FROM employees
+                LEFT JOIN departments
+                ON employees.department_id = departments.id
+                ORDER BY employees.id DESC";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
@@ -21,17 +25,34 @@ class Employee
         return $stmt->fetchAll();
     }
 
-    // Insert a new employee
+    // Retrieve all employees for dashboard statistics
+    public function getDashboardStats()
+    {
+        $sql = "SELECT
+                    COUNT(*) AS total_employees,
+                    COALESCE(SUM(status = 'active'), 0) AS active_employees,
+                    COALESCE(SUM(status = 'inactive'), 0) AS inactive_employees,
+                    COALESCE(SUM(status = 'archived'), 0) AS archived_employees
+                FROM employees";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    // Create employee
     public function createEmployee($data)
     {
         $sql = "INSERT INTO employees
-                (first_name, last_name, email, phone, hire_date)
+                (department_id, first_name, last_name, email, phone, hire_date)
                 VALUES
-                (:first_name, :last_name, :email, :phone, :hire_date)";
+                (:department_id, :first_name, :last_name, :email, :phone, :hire_date)";
 
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
+            ':department_id' => $data['department_id'],
             ':first_name' => $data['first_name'],
             ':last_name' => $data['last_name'],
             ':email' => $data['email'],
@@ -40,7 +61,7 @@ class Employee
         ]);
     }
 
-    // Retrieve one employee
+    // Retrieve employee by ID
     public function getEmployeeById($id)
     {
         $sql = "SELECT * FROM employees WHERE id = :id";
@@ -51,10 +72,11 @@ class Employee
         return $stmt->fetch();
     }
 
-    // Update employee information
+    // Update employee
     public function updateEmployee($id, $data)
     {
         $sql = "UPDATE employees SET
+                    department_id = :department_id,
                     first_name = :first_name,
                     last_name = :last_name,
                     email = :email,
@@ -66,6 +88,7 @@ class Employee
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
+            ':department_id' => $data['department_id'],
             ':first_name' => $data['first_name'],
             ':last_name' => $data['last_name'],
             ':email' => $data['email'],
@@ -74,5 +97,17 @@ class Employee
             ':status' => $data['status'],
             ':id' => $id
         ]);
+    }
+
+    // Archive employee
+    public function archiveEmployee($id)
+    {
+        $sql = "UPDATE employees
+                SET status = 'archived'
+                WHERE id = :id";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([':id' => $id]);
     }
 }

@@ -1,41 +1,70 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Add Employee</title>
-</head>
-<body>
+<?php
 
-    <h1>Register Employee</h1>
+$pageTitle = 'Add Employee';
+$currentPage = 'employees';
+
+require __DIR__ . '/../layouts/header.php';
+
+?>
+
+<section class="content">
+
+    <h1>Register New Employee</h1>
 
     <form action="index.php?page=store-employee" method="POST">
 
-        <label>First Name</label>
+        <label>First Name</label><br>
         <input type="text" name="first_name" required>
-        <br><br>
 
-        <label>Last Name</label>
+        <br>
+
+        <label>Last Name</label><br>
         <input type="text" name="last_name" required>
-        <br><br>
 
-        <label>Email</label>
+        <br>
+
+        <label>Email</label><br>
         <input type="email" name="email" required>
-        <br><br>
 
-        <label>Phone</label>
+        <br>
+
+        <label>Phone</label><br>
         <input type="text" name="phone">
-        <br><br>
 
-        <label>Hire Date</label>
+        <br>
+
+        <label>Hire Date</label><br>
         <input type="date" name="hire_date">
-        <br><br>
+
+        <br>
+
+        <label>Department</label><br>
+
+        <select name="department_id">
+
+            <option value="">-- Unassigned --</option>
+
+            <?php foreach ($departments as $department): ?>
+
+                <option value="<?= htmlspecialchars($department['id']) ?>">
+                    <?= htmlspecialchars($department['department_name']) ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <br>
 
         <button type="submit">Save Employee</button>
 
+        <a href="index.php?page=employees" class="btn btn-secondary">
+            Cancel
+        </a>
+
     </form>
 
-    <a href="index.php?page=employees">Back to Employees</a>
+</section>
 
-</body>
-</html>
+<?php require __DIR__ . '/../layouts/footer.php'; ?>
