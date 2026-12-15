@@ -4,9 +4,11 @@
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/controllers/EmployeeController.php';
 require_once __DIR__ . '/controllers/DepartmentController.php';
+require_once __DIR__ . '/controllers/PositionController.php';
 
 $controller = new EmployeeController($pdo);
 $departmentController = new DepartmentController($pdo);
+$positionController = new PositionController($pdo);
 
 $page = $_GET['page'] ?? 'dashboard';
 
@@ -53,6 +55,43 @@ switch ($page) {
 
     case 'store-department':
         $departmentController->store();
+        break;
+
+    case 'edit-department':
+        $departmentController->edit();
+        break;
+
+    case 'update-department':
+        $departmentController->update();
+        break;
+
+    case 'archive-department':
+        $departmentController->archive();
+        break;
+
+    // Position routes
+    case 'positions':
+        $positionController->index();
+        break;
+
+    case 'add-position':
+        $positionController->create();
+        break;
+
+    case 'store-position':
+        $positionController->store();
+        break;
+
+    case 'edit-position':
+        $positionController->edit();
+        break;
+
+    case 'update-position':
+        $positionController->update();
+        break;
+
+    case 'archive-position':
+        $positionController->archive();
         break;
 
     default:

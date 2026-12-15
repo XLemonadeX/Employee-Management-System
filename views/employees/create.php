@@ -57,6 +57,27 @@ require __DIR__ . '/../layouts/header.php';
 
         <br>
 
+        <label>Position</label><br>
+
+        <select name="position_id">
+
+            <option value="">-- Unassigned --</option>
+
+            <?php foreach ($positions as $position): ?>
+
+                <option value="<?= htmlspecialchars($position['id']) ?>">
+                    <?= htmlspecialchars($position['position_name']) ?>
+                    <?php if (!empty($position['department_name'])): ?>
+                        - <?= htmlspecialchars($position['department_name']) ?>
+                    <?php endif; ?>
+                </option>
+
+            <?php endforeach; ?>
+
+        </select>
+
+        <br>
+
         <button type="submit">Save Employee</button>
 
         <a href="index.php?page=employees" class="btn btn-secondary">

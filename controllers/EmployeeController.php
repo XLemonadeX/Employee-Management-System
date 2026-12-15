@@ -3,16 +3,19 @@
 
 require_once __DIR__ . '/../models/Employee.php';
 require_once __DIR__ . '/../models/Department.php';
+require_once __DIR__ . '/../models/Position.php';
 
 class EmployeeController
 {
     private $employee;
     private $department;
+    private $position;
 
     public function __construct($pdo)
     {
         $this->employee = new Employee($pdo);
         $this->department = new Department($pdo);
+        $this->position = new Position($pdo);
     }
 
     // Dashboard
@@ -35,6 +38,7 @@ class EmployeeController
     public function create()
     {
         $departments = $this->department->getAllDepartments();
+        $positions = $this->position->getActivePositions();
 
         require __DIR__ . '/../views/employees/create.php';
     }
@@ -48,9 +52,11 @@ class EmployeeController
         }
 
         $departmentId = $_POST['department_id'] ?? '';
+        $positionId = $_POST['position_id'] ?? '';
 
         $data = [
             'department_id' => $departmentId === '' ? null : filter_var($departmentId, FILTER_VALIDATE_INT),
+            'position_id' => $positionId === '' ? null : filter_var($positionId, FILTER_VALIDATE_INT),
             'first_name' => trim($_POST['first_name'] ?? ''),
             'last_name' => trim($_POST['last_name'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
@@ -62,7 +68,8 @@ class EmployeeController
             $data['first_name'] === '' ||
             $data['last_name'] === '' ||
             !filter_var($data['email'], FILTER_VALIDATE_EMAIL) ||
-            ($departmentId !== '' && !$data['department_id'])
+            ($departmentId !== '' && !$data['department_id']) ||
+            ($positionId !== '' && !$data['position_id'])
         ) {
             die('Invalid employee information.');
         }
@@ -91,6 +98,7 @@ class EmployeeController
         }
 
         $departments = $this->department->getAllDepartments();
+        $positions = $this->position->getActivePositions();
 
         require __DIR__ . '/../views/employees/edit.php';
     }
@@ -111,9 +119,11 @@ class EmployeeController
         }
 
         $departmentId = $_POST['department_id'] ?? '';
+        $positionId = $_POST['position_id'] ?? '';
 
         $data = [
             'department_id' => $departmentId === '' ? null : filter_var($departmentId, FILTER_VALIDATE_INT),
+            'position_id' => $positionId === '' ? null : filter_var($positionId, FILTER_VALIDATE_INT),
             'first_name' => trim($_POST['first_name'] ?? ''),
             'last_name' => trim($_POST['last_name'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
@@ -127,7 +137,8 @@ class EmployeeController
             $data['last_name'] === '' ||
             !filter_var($data['email'], FILTER_VALIDATE_EMAIL) ||
             !in_array($data['status'], ['active', 'inactive'], true) ||
-            ($departmentId !== '' && !$data['department_id'])
+            ($departmentId !== '' && !$data['department_id']) ||
+            ($positionId !== '' && !$data['position_id'])
         ) {
             die('Invalid employee information.');
         }
